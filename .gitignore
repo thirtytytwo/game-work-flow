@@ -1,0 +1,6 @@
+.work/
+build/
+__pycache__/
+.venv/
+.godot/
+

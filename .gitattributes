@@ -1,0 +1,7 @@
+# Keep the fixture checksums identical across Git checkout settings.
+samples/godot/*.tscn text eol=lf
+*.uasset binary
+*.exr binary
+*.webp binary
+*.png binary
+

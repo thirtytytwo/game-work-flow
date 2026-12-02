@@ -1,0 +1,126 @@
+[
+  {
+    "engine": "Godot",
+    "title": "3D Particles Demo",
+    "file": "samples/godot/test.tscn",
+    "author": "Godot Engine contributors",
+    "repository": "https://github.com/godotengine/godot-demo-projects",
+    "revision": "281a99f02178db944bcddef39aa694e3bfbe354a",
+    "source_path": "3d/particles/test.tscn",
+    "license": "MIT",
+    "license_file": "samples/godot/LICENSE.md",
+    "sha256": "478d5565420d1e740b6a6b69b81acac323e12e1b9cc60be5d514a4ebcad88de4",
+    "texture_licenses": [
+      "samples/godot/checker.LICENSE.md",
+      "samples/godot/kenney/LICENSE.txt"
+    ]
+  },
+  {
+    "engine": "Unreal Engine 5.1.1",
+    "title": "VFXBook / SimpleBurst",
+    "file": "samples/ue5/SimpleBurst.uasset",
+    "author": "mushe",
+    "repository": "https://github.com/mushe/VFXBook",
+    "revision": "026dce81faf08b47fda59b418e7cf7c91faed4f4",
+    "source_path": "Content/CH_07/CH_07_05_SimpleBurst/SimpleBurst.uasset",
+    "license": "MIT",
+    "license_file": "samples/ue5/LICENSE",
+    "sha256": "903f3348e822f84e75d40498e90391630043b46bafbf19de2ef0a8fdd8c421a3"
+  },
+  {
+    "engine": "Unreal Engine 5.1.1",
+    "title": "VFXBook / FirstNiagaraSystem (Fountain)",
+    "file": "samples/ue5/FirstNiagaraSystem.uasset",
+    "author": "Takuya Musha (mushe)",
+    "repository": "https://github.com/mushe/VFXBook",
+    "revision": "026dce81faf08b47fda59b418e7cf7c91faed4f4",
+    "source_path": "Content/CH_07/CH_07_01_FirstNiagara/FirstNiagaraSystem.uasset",
+    "license": "MIT",
+    "license_file": "samples/ue5/LICENSE",
+    "sha256": "be2b3819bdb48d3e7fb8f7c37dc8e133652254f9fd898c4b3e22c00e240313e8"
+  },
+  {
+    "engine": "Unreal Engine 5.1.1",
+    "title": "VFXBook / ExplosionSystem",
+    "file": "samples/ue5/Content/CH_10/CH_10_03_Explosion/ExplosionSystem.uasset",
+    "author": "Takuya Musha (mushe)",
+    "repository": "https://github.com/mushe/VFXBook",
+    "revision": "026dce81faf08b47fda59b418e7cf7c91faed4f4",
+    "source_path": "Content/CH_10/CH_10_03_Explosion/ExplosionSystem.uasset",
+    "license": "MIT",
+    "license_file": "samples/ue5/LICENSE",
+    "sha256": "5697060cca92e20478862514d3cd646bb2b75fc9cdd1bcab97dfc8e39587d4a6",
+    "source_images": [
+      {
+        "layer": "Explosion",
+        "file": "samples/ue5/ExternalFiles/Textures/T_Explosion_Fast_FlipBook.png",
+        "source_path": "ExternalFiles/Textures/T_Explosion_Fast_FlipBook.png",
+        "sha256": "4217ffcc74bc996f16f1be87c8f8134081fe2ab6267b561e1cb0c32e57234998",
+        "rgba_sha256": "75eb896f01e7fd11f0c7a96f05a9dde5d7d74f4f7c979729027cdc0b57b452b2",
+        "grid": [8,5]
+      },
+      {
+        "layer": "Smoke",
+        "file": "samples/ue5/ExternalFiles/Textures/T_Smoke_FlipBook.png",
+        "source_path": "ExternalFiles/Textures/T_Smoke_FlipBook.png",
+        "sha256": "b356db1a813aaaac5b3e07c3b50c9c3abefa9591e64042c042cfa1d40ec62d22",
+        "rgba_sha256": "5ab30a61cee494f2a3f2589541399e4fd40a24232984a051cd82e7fdf19eda29",
+        "grid": [8,8]
+      }
+    ],
+    "dependencies": [
+      {
+        "file": "samples/ue5/Content/CH_10/CH_10_01_FlipBook/M_FlipBook.uasset",
+        "sha256": "eeffcdf236ff22cf8c8a6b1cc59a9f649391218a99df385239e7e9d94c97d54a"
+      },
+      {
+        "file": "samples/ue5/Content/CH_10/CH_10_03_Explosion/Human.uasset",
+        "sha256": "911d869014f9d4d22104338e3b6159a019a88b6784a08d3e5eeca8c74847fa93"
+      },
+      {
+        "file": "samples/ue5/Content/CH_10/CH_10_03_Explosion/M_Explosion_Fast_Inst.uasset",
+        "sha256": "9a70010f80666e46e4f02d9c1add4bfb6f631382c47e361932b6e6cf2a987775"
+      },
+      {
+        "file": "samples/ue5/Content/CH_10/CH_10_03_Explosion/M_Human.uasset",
+        "sha256": "2886eb4b865de8a4068ecf40ec0837d7d9f7c67ee93315879de27c31194661b8"
+      },
+      {
+        "file": "samples/ue5/Content/CH_10/CH_10_03_Explosion/M_RBD.uasset",
+        "sha256": "517f103697352c5d12fef5b6dbc5ec8569ef79ab65fb455f3cdbfb00c9e975ca"
+      },
+      {
+        "file": "samples/ue5/Content/CH_10/CH_10_03_Explosion/M_RBD_Inst.uasset",
+        "sha256": "1e727fd6040f26be13e98ee48ea2f8fb0ce8fbc3b005e6ea27a32439a7955771"
+      },
+      {
+        "file": "samples/ue5/Content/CH_10/CH_10_03_Explosion/M_Smoke_Inst.uasset",
+        "sha256": "dec8d684c75f62f82593f2a078e00880507c5ff6d9e777a7ea1ba63bcfaf484e"
+      },
+      {
+        "file": "samples/ue5/Content/CH_10/CH_10_03_Explosion/M_Spark.uasset",
+        "sha256": "0a73241b43cfc1da290022add2be629b9ceed3c19df2747b6267c61e33f2bedb"
+      },
+      {
+        "file": "samples/ue5/Content/CH_10/CH_10_03_Explosion/T_Explosion_Fast_FlipBook.uasset",
+        "sha256": "b738638dc3f4b44ed878edf17a2e2ddb99bfb8b18274f6b1741d2496405cca75"
+      },
+      {
+        "file": "samples/ue5/Content/CH_10/CH_10_03_Explosion/T_Smoke_FlipBook.uasset",
+        "sha256": "49a9f3089ba6ca876c719e33d16fa8bddbeb5e2b5ae261cd7f52c6927b696456"
+      },
+      {
+        "file": "samples/ue5/Content/CH_10/CH_10_03_Explosion/vertex_animation_textures1_mesh.uasset",
+        "sha256": "798de0c02bab2a1b42ec1a354cc2c3d02332dbec86e63f0c082574c4e9358847"
+      },
+      {
+        "file": "samples/ue5/Content/CH_10/CH_10_03_Explosion/vertex_animation_textures1_pos.uasset",
+        "sha256": "51bfd89401815cb903b90c895b24199c97c4d51ff4d9b96136fbc91e9d47d527"
+      },
+      {
+        "file": "samples/ue5/Content/CH_10/CH_10_03_Explosion/vertex_animation_textures1_rot.uasset",
+        "sha256": "8fa73555c5d8427583673e9f85de69ecabb7af074ebbf7ebb245714f2a74dc48"
+      }
+    ]
+  }
+]

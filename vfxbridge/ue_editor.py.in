@@ -1,0 +1,175 @@
+# Run from Unreal Editor > Tools > Execute Python Script.
+# Requires Niagara, Cascade To Niagara Converter, and Python Editor Script Plugin.
+import json
+import re
+import unreal as ue
+
+FX = json.loads(__VFX_JSON__)
+utils = ue.FXConverterUtilitiesLibrary
+stage = ue.ScriptExecutionCategory
+scalar = utils.create_script_input_float
+
+
+def args(path, version=None):
+    name = path.rsplit("/", 1)[-1]
+    data = utils.create_asset_data("/Niagara/" + path + "." + name)
+    return ue.CreateScriptContextArgs(data, version) if version else ue.CreateScriptContextArgs(data)
+
+
+def enum(path, value):
+    name = path.rsplit("/", 1)[-1]
+    return utils.create_script_input_enum("/Niagara/Enums/" + path + "." + name, value)
+
+
+def put(script, name, value, gated=False):
+    if not script.set_parameter(name, value, gated, gated):
+        raise RuntimeError("Niagara input could not be set: " + name)
+
+
+def axis(v, scale=1):
+    x, y, z = v
+    return ue.Vector(-z*scale, x*scale, y*scale)
+
+
+def curve(channels):
+    def keys(points):
+        out = []
+        for t, val in points:
+            k = ue.RichCurveKeyBP()
+            k.set_editor_property("time", t)
+            k.set_editor_property("value", val)
+            k.set_editor_property("interp_mode", ue.RichCurveInterpMode.RCIM_LINEAR)
+            out.append(k)
+        return out
+    rgb = len(channels) == 3
+    di = (utils.create_vec3_curve_di(*[keys(c) for c in channels]) if rgb
+          else utils.create_float_curve_di(keys(channels[0])))
+    kind = "Vector" if rgb else "Float"
+    ctx = utils.create_script_context(args("DynamicInputs/ValueFromCurve/"+kind+"FromCurve", [1,0]))
+    put(ctx, kind+"Curve", utils.create_script_input_di(di))
+    return utils.create_script_input_dynamic(ctx, ue.NiagaraScriptInputType.VEC3 if rgb else ue.NiagaraScriptInputType.FLOAT)
+
+
+def build_emitter(system, e, index):
+    name = re.sub(r"[^A-Za-z0-9_]", "_", e["name"])
+    ctx = system.add_empty_emitter("E%d_%s" % (index,name))
+    ctx.set_local_space(e["space"] == "local")
+
+    def module(path, category, version=None, alias=None):
+        return ctx.find_or_add_module_script(alias or path.rsplit("/",1)[-1], args("Modules/"+path,version), category)
+
+    state = module("Emitter/EmitterState", stage.EMITTER_UPDATE, [1,0])
+    put(state, "Life Cycle Mode", enum("ENiagaraEmitterLifeCycleMode","Self"))
+    put(state, "Loop Behavior", enum("ENiagara_EmitterStateOptions","Infinite" if e["loop"] else "Once"))
+    put(state, "Loop Duration", scalar(e["duration"]))
+    delay, gap = e.get("delay",0), e.get("repeat_delay",0)
+    if delay or gap:
+        if e["loop"] and gap not in (0,delay):
+            raise ValueError("Niagara EmitterState needs matching initial and repeating delays or first-loop-only delay")
+        put(state,"Loop Delay",scalar(delay),True)
+        put(state,"Delay First Loop Only",utils.create_script_input_bool(gap==0),True)
+    if e["rate"]:
+        put(module("Emitter/SpawnRate",stage.EMITTER_UPDATE,[1,0]), "SpawnRate", scalar(e["rate"]))
+    for i, b in enumerate(e["bursts"]):
+        burst = module("Emitter/SpawnBurst_Instantaneous",stage.EMITTER_UPDATE,
+                       alias="Burst%d" % i)
+        count = utils.create_script_input_int(b["count"])
+        if "min_count" in b:
+            uniform = utils.create_script_context(args("DynamicInputs/UniformRange/V2/RandomRangeInt"))
+            put(uniform,"Minimum",utils.create_script_input_int(b["min_count"]))
+            put(uniform,"Maximum",count)
+            count = utils.create_script_input_dynamic(uniform,ue.NiagaraScriptInputType.INT)
+        put(burst,"Spawn Count",count)
+        put(burst,"Spawn Time",scalar(b["time"]))
+
+    init = module("Spawn/Initialization/V2/InitializeParticle",stage.PARTICLE_SPAWN,[1,0])
+    lo, hi = e["lifetime"]
+    if lo == hi:
+        put(init,"Lifetime",scalar(lo))
+    else:
+        put(init,"Lifetime Mode",enum("ENiagara_LifetimeMode","Random"))
+        put(init,"Lifetime Min",scalar(lo))
+        put(init,"Lifetime Max",scalar(hi))
+    put(init,"Color Mode",enum("ENiagara_ColorInitializationMode","Direct Set"))
+    put(init,"Color",utils.create_script_input_linear_color(ue.LinearColor(*e["color"])))
+    lo, hi = [v*100 for v in e["size"]]
+    if lo == hi:
+        put(init,"Sprite Size Mode",enum("ENiagara_SizeScaleMode","Uniform"))
+        put(init,"Uniform Sprite Size",scalar(lo))
+    else:
+        put(init,"Sprite Size Mode",enum("ENiagara_SizeScaleMode","Random Uniform"))
+        put(init,"Uniform Sprite Size Min",scalar(lo))
+        put(init,"Uniform Sprite Size Max",scalar(hi))
+    if any(e["position"]):
+        put(init,"Position Mode",enum("ENiagara_PositionInitializationMode","Simulation Position"))
+        put(init,"UsePositionOffset",utils.create_script_input_bool(True))
+        put(init,"Position Offset",utils.create_script_input_vector(axis(e["position"],100)))
+        put(init,"Position Offset Coordinate Space",enum("ENiagaraCoordinateSpace","Local"))
+    s = e["shape"]
+    if s["kind"] != "point":
+        shape = module("Spawn/Location/V2/ShapeLocation",stage.PARTICLE_SPAWN)
+        box = s["kind"] == "box"
+        put(shape,"Shape Primitive",enum("Location/ENiagara_LocationShapes","Box / Plane" if box else "Sphere"))
+        if box:
+            x,y,z=s["half_extents"]
+            put(shape,"Box Size",utils.create_script_input_vector(ue.Vector(200*z,200*x,200*y)))
+        else:
+            put(shape,"Sphere Radius",scalar(s["radius"]*100))
+            if s["kind"]=="shell":
+                put(shape,"Sphere Surface Distribution",scalar(1),True)
+    if any(e["speed"]):
+        vel = module("Spawn/Velocity/AddVelocity",stage.PARTICLE_SPAWN,[1,2])
+        put(vel,"Velocity Mode",enum("Utility/ENiagara_VelocityMode","In Cone"))
+        put(vel,"Cone Axis",utils.create_script_input_vector(axis(e["direction"])))
+        put(vel,"Cone Angle Mode",enum("Angles/ENiagara_AngleInput","Degrees"))
+        put(vel,"Cone Angle",scalar(e["spread"]))
+        lo,hi=e["speed"]
+        speed=scalar(100*lo)
+        if lo!=hi:
+            uniform=utils.create_script_context(args("DynamicInputs/UniformRange/V2/RandomRangeFloat",[1,0]))
+            put(uniform,"Minimum",speed)
+            put(uniform,"Maximum",scalar(100*hi))
+            speed=utils.create_script_input_dynamic(uniform,ue.NiagaraScriptInputType.FLOAT)
+        put(vel,"Velocity Speed",speed)
+    module("Update/Lifetime/ParticleState",stage.PARTICLE_UPDATE,[1,1])
+    if any(e["gravity"]):
+        acc=module("Update/Forces/AccelerationForce",stage.PARTICLE_UPDATE)
+        put(acc,"Acceleration",utils.create_script_input_vector(axis(e["gravity"],100)))
+    module("Solvers/SolveForcesAndVelocity",stage.PARTICLE_UPDATE)
+    if e["gradient"]:
+        color=module("Update/Color/ScaleColor",stage.PARTICLE_UPDATE)
+        channels=[[(key[0],key[i]) for key in e["gradient"]] for i in range(1,5)]
+        put(color,"Scale RGB",curve(channels[:3]))
+        put(color,"Scale Alpha",curve(channels[3:]))
+        put(color,"Color Value To Scale",utils.create_script_input_linked_parameter(
+            "Particles.Initial.Color",ue.NiagaraScriptInputType.LINEAR_COLOR))
+    renderer=ue.NiagaraSpriteRendererProperties()
+    renderer.set_editor_property("material",ue.load_asset("/Niagara/DefaultAssets/DefaultSpriteMaterial"))
+    ctx.add_renderer("Sprite",renderer)
+
+
+def build():
+    tools = ue.AssetToolsHelpers.get_asset_tools()
+    folder = "/Game/VFXBridge"
+    safe = re.sub(r"[^A-Za-z0-9_]", "_", FX["name"])
+    _, name = tools.create_unique_asset_name(folder+"/NS_"+safe,"")
+    asset = tools.create_asset(name,folder,ue.NiagaraSystem,ue.NiagaraSystemFactoryNew())
+    if not asset:
+        raise RuntimeError("Could not create NiagaraSystem")
+    system = utils.create_system_conversion_context(asset)
+    try:
+        for i,e in enumerate(FX["emitters"]):
+            build_emitter(system,e,i)
+        system.finalize()
+    except Exception:
+        system.cleanup()
+        ue.EditorAssetLibrary.delete_loaded_asset(asset)
+        raise
+    system.cleanup()
+    if not ue.EditorAssetLibrary.save_loaded_asset(asset,False):
+        raise RuntimeError("Could not save "+asset.get_path_name())
+    ue.log("VFXBridge: "+asset.get_path_name())
+
+
+build()
+
