@@ -40,7 +40,8 @@ def package(path, tool):
     with tempfile.TemporaryDirectory() as directory:
         target = Path(directory)/"asset.json"
         subprocess.run([tool,"tojson",str(path.resolve()),str(target),"VER_UE5_1"],
-                       check=True, timeout=120, capture_output=True)
+                       check=True, timeout=120, capture_output=True,
+                       creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
         if not target.is_file():
             raise ValueError("UAssetGUI 未能解码该包")
         info = json.loads(target.read_text(encoding="utf-8-sig"))

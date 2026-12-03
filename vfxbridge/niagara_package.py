@@ -122,7 +122,8 @@ def relocate(raw, info, output, tool, *, payloads=None, registry_strings=None, t
             data_path = target.with_suffix(".json")
             doc["AssetRegistryData"] = base64.b64encode(block).decode("ascii")
             data_path.write_text(json.dumps(doc,ensure_ascii=False),encoding="utf-8")
-            subprocess.run([tool,"fromjson",str(data_path),str(target)], check=True, timeout=120, capture_output=True)
+            subprocess.run([tool,"fromjson",str(data_path),str(target)], check=True, timeout=120, capture_output=True,
+                           creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
             return target.read_bytes()
 
         probe = directory/"measure"
@@ -136,7 +137,7 @@ def relocate(raw, info, output, tool, *, payloads=None, registry_strings=None, t
         result = encode(final_registry,pkg_path)
         readback = probe/"decoded.check.json"
         subprocess.run([tool,"tojson",str(pkg_path),str(readback),"VER_UE5_1"],
-                       check=True, timeout=120, capture_output=True)
+                       check=True, timeout=120, capture_output=True, creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
         decoded = json.loads(readback.read_text(encoding="utf-8-sig"))
     assets = [e["ObjectName"] for e in decoded["Exports"] if e["bIsAsset"]]
     if (assets != [new_name] or decoded["NameMap"] != names or decoded["FolderName"] != new_path

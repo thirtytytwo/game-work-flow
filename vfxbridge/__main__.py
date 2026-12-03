@@ -18,6 +18,9 @@ def read(path, select=None, tool=None):
     suffix = path.suffix.lower()
     if suffix == ".tscn":
         data = godot.extract(path,selected)
+    elif suffix in (".prefab", ".unity"):
+        from . import unity
+        data = unity.extract(path)
     elif suffix == ".uasset":
         data = niagara.extract(path,tool,selected=selected)
     elif suffix in (".t3d",".zip"):
@@ -25,7 +28,7 @@ def read(path, select=None, tool=None):
     elif suffix == ".json":
         data = json.loads(path.read_text(encoding="utf-8-sig"))
     else:
-        raise ValueError("输入支持 .tscn、.uasset、UE 场景 .t3d 或 .zip，以及 IR JSON")
+        raise ValueError("输入支持 Godot .tscn、Unity 文本 .prefab/.unity、Niagara .uasset、UE 场景 .t3d/.zip 和 IR JSON")
     if selected and suffix != ".tscn":
         data["emitters"] = [e for e in data["emitters"] if e["name"] in selected]
         missing = selected - {e["name"] for e in data["emitters"]}
@@ -71,8 +74,10 @@ def write(path, content):
 
 
 def main(argv=None):
-    cli=argparse.ArgumentParser(prog="python -m vfxbridge",description="Godot / UE5 粒子特效转换")
+    cli=argparse.ArgumentParser(prog="python -m vfxbridge",description="跨引擎粒子特效工作台")
     commands=cli.add_subparsers(dest="cmd",required=True)
+    studio = commands.add_parser("studio", help="打开图形工作台")
+    studio.add_argument("input", type=Path, nargs="?", help="启动时打开的特效")
     for key,description in [("inspect","列出发射器与差异"),("extract","提取可编辑 IR"),
                             ("export","将 IR 写入目标格式"),("convert","直接转换源文件")]:
         p=commands.add_parser(key,help=description)
@@ -89,6 +94,12 @@ def main(argv=None):
             p.add_argument("--json",action="store_true",help="输出完整 IR")
     args=cli.parse_args(argv)
     try:
+        if args.cmd == "studio":
+            try:
+                from .studio.window import launch
+            except ImportError as exc:
+                raise ValueError("图形工作台需要 pip install -r requirements-studio.txt") from exc
+            return launch(args.input)
         if args.cmd=="export" and args.input.suffix.lower()!=".json":
             raise ValueError("export 的输入应为 IR JSON")
         data=read(args.input,args.select,args.uasset_tool)

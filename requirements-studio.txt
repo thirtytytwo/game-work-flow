@@ -1,0 +1,3 @@
+PySide6-Essentials>=6.7,<7
+PyYAML>=6,<7
+-r requirements-textures.txt

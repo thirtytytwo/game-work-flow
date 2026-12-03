@@ -32,7 +32,7 @@ def vector(value, n):
     return isinstance(value, list) and len(value) == n and all(map(number, value))
 
 
-def validate(fx):
+def validate(fx, *, check_texture_bytes=True):
     if not isinstance(fx, dict) or fx.get("format") != "vfxbridge/1":
         raise ValueError("需要 vfxbridge/1 格式的 JSON")
     if not isinstance(fx.get("name"), str) or not fx["name"].strip():
@@ -42,8 +42,9 @@ def validate(fx):
     textures=fx.get("textures",{})
     if not isinstance(textures,dict):
         raise ValueError("textures 需要为纹理字典")
-    for key,record in textures.items():
-        png_bytes(key,record)
+    if check_texture_bytes:
+        for key,record in textures.items():
+            png_bytes(key,record)
     for i, e in enumerate(fx["emitters"]):
         def require(test, field):
             if not test:

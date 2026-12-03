@@ -18,7 +18,8 @@ def oodle_decoder():
         candidates=[Path(configured)]
     else:
         engines=[Path(os.environ["UE_ENGINE_ROOT"])] if "UE_ENGINE_ROOT" in os.environ else []
-        for parent in (Path(os.getenv("ProgramFiles","C:/Program Files"))/"Epic Games",Path("C:/engines")):
+        program_files = Path(os.getenv("ProgramFiles","C:/Program Files"))
+        for parent in (program_files/"Epic Games",program_files/"Unreal",Path("C:/engines")):
             if parent.is_dir():
                 engines.extend(sorted(parent.glob("*"),reverse=True))
         candidates=[root/sub/"oo2core_9_win64.dll" for root in engines for sub in (

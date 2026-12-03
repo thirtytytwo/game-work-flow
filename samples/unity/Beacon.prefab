@@ -1,0 +1,127 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1000
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4000}
+  - component: {fileID: 198000}
+  - component: {fileID: 199000}
+  m_Layer: 0
+  m_Name: Beacon
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!4 &4000
+Transform:
+  m_GameObject: {fileID: 1000}
+  m_LocalRotation: {x: -0.70710678, y: 0, z: 0, w: 0.70710678}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 4001}
+  m_Father: {fileID: 0}
+  m_RootOrder: 0
+--- !u!198 &198000
+ParticleSystem:
+  m_GameObject: {fileID: 1000}
+  serializedVersion: 6
+  lengthInSec: 3
+  simulationSpeed: 1
+  looping: 1
+  playOnAwake: 1
+  moveWithTransform: 0
+  InitialModule:
+    serializedVersion: 3
+    enabled: 1
+    startLifetime: {serializedVersion: 2, minMaxState: 3, scalar: 1.4, minScalar: 0.8}
+    startSpeed: {serializedVersion: 2, minMaxState: 3, scalar: 4, minScalar: 2.5}
+    startSize: {serializedVersion: 2, minMaxState: 3, scalar: 0.08, minScalar: 0.03}
+    startColor:
+      serializedVersion: 2
+      minMaxState: 0
+      maxColor: {r: 0.19, g: 0.87, b: 1, a: 1}
+    gravityModifier: {serializedVersion: 2, minMaxState: 0, scalar: 0.3}
+    maxNumParticles: 1000
+  EmissionModule:
+    serializedVersion: 4
+    enabled: 1
+    rateOverTime: {serializedVersion: 2, minMaxState: 0, scalar: 60}
+    m_BurstCount: 0
+    m_Bursts: []
+  ShapeModule:
+    serializedVersion: 6
+    enabled: 1
+    type: 4
+    angle: 18
+    radius: {value: 0}
+--- !u!199 &199000
+ParticleSystemRenderer:
+  m_GameObject: {fileID: 1000}
+  m_Enabled: 1
+  m_RenderMode: 0
+  m_Materials:
+  - {fileID: 10308, guid: 0000000000000000f000000000000000, type: 0}
+--- !u!1 &1001
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4001}
+  - component: {fileID: 198001}
+  - component: {fileID: 199001}
+  m_Name: Halo
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!4 &4001
+Transform:
+  m_GameObject: {fileID: 1001}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 1.2}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 4000}
+  m_RootOrder: 0
+--- !u!198 &198001
+ParticleSystem:
+  m_GameObject: {fileID: 1001}
+  serializedVersion: 6
+  lengthInSec: 3
+  simulationSpeed: 1
+  looping: 1
+  playOnAwake: 1
+  moveWithTransform: 1
+  InitialModule:
+    serializedVersion: 3
+    enabled: 1
+    startLifetime: {serializedVersion: 2, minMaxState: 0, scalar: 0.9}
+    startSpeed: {serializedVersion: 2, minMaxState: 3, scalar: 2, minScalar: 1}
+    startSize: {serializedVersion: 2, minMaxState: 0, scalar: 0.075}
+    startColor:
+      serializedVersion: 2
+      minMaxState: 0
+      maxColor: {r: 0.93, g: 0.6, b: 1, a: 1}
+    maxNumParticles: 300
+  EmissionModule:
+    serializedVersion: 4
+    enabled: 1
+    rateOverTime: {serializedVersion: 2, minMaxState: 0, scalar: 0}
+    m_BurstCount: 1
+    m_Bursts:
+    - serializedVersion: 2
+      time: 0.5
+      countCurve: {serializedVersion: 2, minMaxState: 3, scalar: 64, minScalar: 40}
+      cycleCount: 2
+      repeatInterval: 1.0
+      probability: 1
+  ShapeModule:
+    serializedVersion: 6
+    enabled: 1
+    type: 0
+    radius: {value: 0.3}
+    radiusThickness: 0
+--- !u!199 &199001
+ParticleSystemRenderer:
+  m_GameObject: {fileID: 1001}
+  m_Enabled: 1
+  m_RenderMode: 0
+  m_Materials:
+  - {fileID: 10308, guid: 0000000000000000f000000000000000, type: 0}

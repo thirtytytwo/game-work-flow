@@ -1,6 +1,38 @@
-# Godot 与 UE5 特效转换
+# VFX Bridge 跨引擎特效工作台
 
-用同一份可编辑的 JSON 保存粒子参数，再生成 Godot 4 场景或 UE5 Niagara 资产。样例覆盖爆发、烟雾、喷泉和五层组合爆发。工作区附带源素材、工程依赖、原始许可证和可重复运行的验证程序。
+桌面工作台可导入 Godot、UE5 Niagara 和 Unity Shuriken 特效，逐层编辑和预览，并将参数和 PNG 图集保存为可继续编辑的 JSON 工程。原有命令行转换器与客户端共用同一份中间格式。
+
+## 启动桌面客户端
+
+Windows 便携版的入口是 `build/desktop/VFX Bridge/VFX Bridge.exe`。保留旁边的 `_internal` 目录，也可以解压 `build/VFX-Bridge-Windows.zip` 后运行。便携版内含 Qt、Python 和固定版本的 UAssetGUI。读取 Niagara 二进制包需要 .NET 8 Desktop Runtime。以下命令适用于从源码启动。
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-studio.txt
+.\tools\setup-decoder.ps1
+.\.venv\Scripts\python.exe -m vfxbridge studio
+```
+
+启动时显示可编辑的四层星环特效。点击「导入特效」、拖入文件，或通过「文件 → 打开示例」查看三种引擎的样例。命令行也可以在 `studio` 后附上文件路径。
+
+| 输入来源 | 可导入的内容 |
+| --- | --- |
+| Godot 4 | 文本 `.tscn` 中的 CPUParticles3D、GPUParticles3D。内嵌粒子材质和可解析的 PNG 随工程保存 |
+| UE5 Niagara | UE 5.1 未烘焙、单版本内嵌发射器的 NiagaraSystem `.uasset`，以及引用兼容系统的 `.t3d` 和场景包 `.zip`。Oodle 压缩的纹理需要本机 UE 解码库 |
+| Unity Shuriken | Force Text 序列化的 `.prefab`、`.unity`。读取内嵌 ParticleSystem 的层级、位置与朝向、寿命、初速、尺寸、速率、定时爆发、形状和颜色键。放在源工程的 Assets 内导入，可以按 GUID 读取常见材质的主 PNG。外部实例可打开原预制体或先解包副本。VFX Graph 和二进制素材超出此导入器的范围 |
+| 工作台工程 | `vfxbridge/1` JSON，包含各层数据、导入说明与内嵌贴图 |
+
+在左侧选中发射器即可编辑。勾选可见性和「仅预览选中层」只影响视口。在右侧按 Enter 或移出输入框应用参数，点击「爆发事件」或「寿命颜色键」打开表格。「层数据」可修改当前层的全部 JSON 字段，包括 HDR 颜色、纹理图集播放参数及源引擎的附加数据。「添加 / 替换 PNG 贴图」可直接为当前层指定面片图像。修改支持撤销、重做。
+
+视口支持拖动旋转、滚轮缩放、双击适配和时间轴拖动定位。预览按中间格式模拟粒子运动、寿命着色与图集播放，在高粒子量时抽样显示。自定义材质、网格、碰撞和未映射的模块请查看各层的「导入说明」，并回到目标引擎核对最终表现。
+
+用「保存工程」写入 `.vfx.json`，或用「文件 → 导出到引擎」生成 Godot 场景和受支持的 UE 输出。Unity 本轮提供导入。要复验桌面操作或重新打包，可以运行以下命令。桌面验证在离屏窗口中执行。
+
+```powershell
+.\.venv\Scripts\python.exe tools/verify_studio.py
+.\.venv\Scripts\python.exe -m pip install pyinstaller
+.\.venv\Scripts\python.exe -m PyInstaller --distpath build/desktop --workpath build/pack tools/studio.spec
+```
 
 ## 已验证的结果
 
